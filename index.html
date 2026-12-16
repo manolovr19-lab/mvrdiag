@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>MVR Diag · Diagnosis OBD2</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MVR Diag">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0A0A0B">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;1,700;1,800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0A0A0B;--panel:#141416;--panel2:#1B1C1F;--line:#2A2B2E;--tx:#F2F2F2;--mut:#8D9097;--red:#D0161D;--amber:#F2A21B;--green:#2BB673;--blue:#3B8EEA}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#000}
+body{font-family:'Barlow Condensed','Roboto Condensed','Arial Narrow',Arial,sans-serif;color:var(--tx);overscroll-behavior:none;font-size:16px}
+button{font-family:inherit;color:inherit;border:0;cursor:pointer;font-size:inherit}
+#app{position:relative;max-width:520px;height:100vh;height:100dvh;margin:0 auto;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);overflow:hidden}
+header{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 8px;border-bottom:1px solid var(--line)}
+.logo{font-weight:800;font-style:italic;font-size:26px;letter-spacing:.01em;line-height:1}.logo b{color:var(--red)}
+.pill{display:flex;align-items:center;gap:7px;background:var(--panel);padding:6px 11px;font-weight:600;font-size:14px;letter-spacing:.06em;text-transform:uppercase;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))}
+.dot{width:9px;height:9px;border-radius:50%;background:#555}.dot.on{background:var(--green);box-shadow:0 0 8px var(--green)}.dot.busy{background:var(--amber)}
+main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:12px 12px 20px}
+.screen{display:none}.screen.on{display:block}
+nav{display:flex;border-top:1px solid var(--line);background:#0E0E10;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;padding:9px 0 7px;color:var(--mut);font-weight:600;font-size:12px;letter-spacing:.1em;text-transform:uppercase;position:relative}
+nav button svg{display:block;margin:0 auto 3px;width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:#fff}nav button.on::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;background:var(--red)}
+nav .badge{position:absolute;top:4px;left:calc(50% + 6px);background:var(--red);color:#fff;font-size:11px;min-width:17px;padding:0 4px;border-radius:9px;line-height:17px;letter-spacing:0}
+.card{background:var(--panel);padding:13px 14px;margin-bottom:10px;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px))}
+.lab{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);font-weight:600}
+h2{margin:0 0 8px;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);font-weight:600}
+.btn{background:var(--red);color:#fff;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:12px 16px;font-size:16px;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))}
+.btn.alt{background:var(--panel2);border:0}.btn.ghost{background:transparent;box-shadow:inset 0 0 0 1px var(--line);color:var(--tx)}
+.btn:disabled{opacity:.35}.btn.sm{padding:8px 11px;font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>.btn{flex:1}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:17px}.kv:last-child{border:0}.kv span:first-child{color:var(--mut)}.kv span:last-child{text-align:right;font-weight:600}
+.hero{display:flex;align-items:center;gap:14px}
+.mil{width:56px;height:56px;flex:none;border-radius:50%;display:grid;place-items:center;background:#1d1d20}
+.mil svg{width:34px;height:34px;stroke:#666;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.mil.on{background:rgba(242,162,27,.15)}.mil.on svg{stroke:var(--amber)}.mil.ok{background:rgba(43,182,115,.15)}.mil.ok svg{stroke:var(--green)}
+.hero .big{font-weight:800;font-style:italic;font-size:26px;line-height:1}
+.hero .sub{color:var(--mut);font-size:15px;margin-top:3px}
+.warn{background:#2a2112;border-left:3px solid var(--amber);padding:10px 12px;font-size:16px;line-height:1.3;margin-bottom:10px}
+.info{background:#121a26;border-left:3px solid var(--blue);padding:10px 12px;font-size:16px;line-height:1.3;margin-bottom:10px}
+.chip{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:2px 8px;background:#2a2b2e}
+.s1{background:#1f3a2c;color:#6fe0a6}.s2{background:#3a2e12;color:var(--amber)}.s3{background:#3d1416;color:#ff6b70}
+/* DTC */
+.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{flex:1;background:var(--panel);padding:9px 4px;font-weight:700;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.tabs button.on{background:var(--red);color:#fff}
+.dtc{background:var(--panel);margin-bottom:9px;border-left:4px solid var(--amber)}.dtc.s1{border-color:var(--green)}.dtc.s3{border-color:var(--red)}
+.dtc .h{display:flex;gap:12px;padding:12px;align-items:flex-start;cursor:pointer}
+.dtc .code{font-weight:800;font-style:italic;font-size:34px;line-height:.9;min-width:98px}
+.dtc .nm{font-size:19px;font-weight:600;line-height:1.1}.dtc .meta{margin-top:5px;display:flex;gap:6px;flex-wrap:wrap}
+.dtc .d{display:none;padding:0 12px 12px;font-size:17px;line-height:1.3}.dtc.open .d{display:block}
+.dtc ul{margin:5px 0 8px 18px;padding:0}.dtc li{margin:2px 0}
+.tip{background:var(--panel2);padding:8px 10px;margin:8px 0;border-left:3px solid var(--blue)}
+a.lnk{color:#6db3ff;font-weight:700;text-decoration:none;letter-spacing:.04em}
+.empty{text-align:center;color:var(--mut);padding:26px 10px;font-size:18px}
+/* live */
+.gauges{display:flex;gap:8px;margin-bottom:10px}.gauge{flex:1;background:var(--panel);padding:8px 6px 10px;text-align:center}
+.gauge svg{width:100%;height:auto;display:block}.gauge .v{font-weight:800;font-style:italic;font-size:40px;line-height:.9;margin-top:-34px;position:relative}
+.gauge .u{font-size:13px;color:var(--mut);letter-spacing:.14em;text-transform:uppercase}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tile{background:var(--panel);padding:9px 10px;position:relative;overflow:hidden;min-height:78px}
+.tile .n{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);font-weight:600;line-height:1.1;min-height:28px}
+.tile .v{font-weight:800;font-style:italic;font-size:30px;line-height:1}.tile .v small{font-size:14px;font-weight:600;color:var(--mut);font-style:normal;margin-left:3px}
+.tile.hot .v{color:#ff6b70}.tile.lo .v{color:var(--amber)}
+.tile svg{position:absolute;right:0;bottom:0;width:70%;height:34px;opacity:.55}.tile .mm{font-size:12px;color:var(--mut);margin-top:3px}
+.pick{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:30;display:none;align-items:flex-end;justify-content:center}.pick.on{display:flex}
+.sheet{background:#101012;width:100%;max-width:520px;max-height:84vh;display:flex;flex-direction:column;border-top:3px solid var(--red)}
+.sheet .hd{padding:12px 14px;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-style:italic;font-size:22px}
+.sheet .bd{overflow-y:auto;padding:0 14px 14px}.sheet .ft{padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;gap:8px}
+.chk{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:18px}.chk input{width:22px;height:22px;accent-color:var(--red)}
+.chk small{color:var(--mut);margin-left:auto}.grp{margin:12px 0 2px;font-size:13px;letter-spacing:.16em;color:var(--red);text-transform:uppercase;font-weight:700}
+/* terminal */
+#term{background:#050506;border:1px solid var(--line);height:44vh;overflow-y:auto;padding:8px;font:13px/1.35 ui-monospace,Menlo,monospace;word-break:break-all}
+#term .tx{color:#6db3ff}#term .rx{color:#9be7b5}#term .err{color:#ff6b70}
+.inp{display:flex;gap:6px;margin-top:8px}.inp input{flex:1;background:var(--panel);border:1px solid var(--line);color:var(--tx);padding:11px;font:16px ui-monospace,Menlo,monospace;text-transform:uppercase;min-width:0}
+.qk{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.qk button{background:var(--panel2);padding:6px 10px;font-size:14px;font-weight:600;letter-spacing:.06em}
+#busy{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:40;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;text-align:center;padding:30px}
+#busy.on{display:flex}.spin{width:44px;height:44px;border:4px solid #333;border-top-color:var(--red);border-radius:50%;animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+#busy .m{font-size:20px;font-weight:600}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#222;border-left:4px solid var(--red);padding:10px 16px;z-index:50;max-width:88%;display:none;font-size:17px}
+.mon{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:17px}.mon:last-child{border:0}.ok{color:var(--green)}.no{color:var(--amber)}
+#rep{display:none}.print-only{display:none}
+.hist div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:16px}
+@media print{
+  body,html{background:#fff;color:#000;height:auto}#app{display:none}
+  #rep{display:block;padding:14px;font-family:Arial,sans-serif;color:#000;font-size:12px}
+  #rep h1{font-size:22px;margin:0 0 4px}#rep h3{margin:14px 0 4px;border-bottom:2px solid #D0161D;padding-bottom:2px;font-size:14px}
+  #rep table{width:100%;border-collapse:collapse}#rep td,#rep th{border-bottom:1px solid #ccc;padding:4px;text-align:left;vertical-align:top}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="logo">MVR <b>DIAG</b></div>
+    <div class="pill"><span class="dot" id="dot"></span><span id="stat">Sin conexión</span><span id="volt" style="color:var(--mut)"></span></div>
+  </header>
+  <main>
+    <!-- INICIO -->
+    <section class="screen on" id="s-home">
+      <div class="card hero">
+        <div class="mil" id="mil"><svg viewBox="0 0 24 24"><path d="M3 10h2l1-2h3V6h4v2h3l2 2h2v6h-2l-2 2H8l-2-2H3z"/><path d="M10 12h4"/></svg></div>
+        <div><div class="big" id="milT">Sin conexión</div><div class="sub" id="milS">Conecta el adaptador ELM327 para empezar</div></div>
+      </div>
+      <div id="help"></div>
+      <div class="card">
+        <div class="row" id="connBtns"></div>
+      </div>
+      <div class="card"><h2>Vehículo</h2><div id="veh"><div class="empty">Sin datos todavía</div></div></div>
+      <div class="card"><h2>Monitores de preparación</h2><div id="ready"><div class="empty">Sin datos todavía</div></div></div>
+    </section>
+    <!-- FALLOS -->
+    <section class="screen" id="s-dtc">
+      <div class="tabs" id="dtcTabs"></div>
+      <div id="dtcList"></div>
+      <div class="row" style="margin-top:6px"><button class="btn alt" data-act="readDtc">Leer fallos</button><button class="btn" data-act="clearAsk">Borrar fallos</button></div>
+      <div id="ffBox"></div>
+    </section>
+    <!-- EN VIVO -->
+    <section class="screen" id="s-live">
+      <div class="gauges" id="gauges"></div>
+      <div class="row" style="margin-bottom:10px">
+        <button class="btn" id="liveBtn" data-act="liveToggle">▶ Iniciar</button>
+        <button class="btn alt" data-act="pickOpen">Elegir datos</button>
+        <button class="btn alt" id="recBtn" data-act="recToggle">● Grabar</button>
+      </div>
+      <div class="tiles" id="tiles"></div>
+      <div class="empty" id="liveEmpty">Pulsa «Iniciar» para ver los datos del coche a tiempo real</div>
+    </section>
+    <!-- INFORME -->
+    <section class="screen" id="s-rep">
+      <div class="card"><h2>Informe del diagnóstico</h2>
+        <div class="info">Genera un informe con vehículo, fallos explicados, datos congelados y monitores. Con «PDF / Imprimir» puedes guardarlo como PDF o enviarlo.</div>
+        <div class="row"><button class="btn" data-act="repPrint">PDF / Imprimir</button><button class="btn alt" data-act="repShare">Compartir texto</button></div>
+        <div class="row" style="margin-top:8px"><button class="btn alt" data-act="csvLive">CSV de grabación</button><button class="btn alt" data-act="repSave">Guardar en historial</button></div>
+      </div>
+      <div class="card"><h2>Historial en este móvil</h2><div class="hist" id="hist"><div class="empty">Aún no hay diagnósticos guardados</div></div></div>
+      <div class="card"><h2>Acerca de</h2><div style="font-size:16px;line-height:1.35;color:var(--mut)">MVR Diag lee la centralita del motor por OBD2 (estándar SAE J1979 / ISO 15031). Base local con <b id="nCodes">—</b> códigos de avería explicados en español. Los códigos propios de cada marca (P1xxx, B, C) y los módulos de ABS/airbag/etc. requieren protocolos específicos de la marca que un ELM327 genérico no siempre soporta.</div></div>
+    </section>
+    <!-- TERMINAL -->
+    <section class="screen" id="s-term">
+      <div class="info">Consola para usuarios avanzados: comandos AT y OBD en bruto contra el adaptador. Ejemplos: <b>ATI</b>, <b>ATRV</b>, <b>0100</b>, <b>010C</b>, <b>0902</b>.</div>
+      <div id="term"></div>
+      <div class="inp"><input id="termIn" placeholder="Comando (ej. 010C)" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false"><button class="btn" data-act="termSend">Enviar</button></div>
+      <div class="qk"><button data-q="ATI">ATI</button><button data-q="ATRV">ATRV</button><button data-q="ATDP">ATDP</button><button data-q="0100">0100</button><button data-q="0101">0101</button><button data-q="010C">RPM</button><button data-q="0105">Temp.</button><button data-q="0902">VIN</button><button data-q="03">Fallos</button></div>
+    </section>
+  </main>
+  <nav id="nav">
+    <button class="on" data-s="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>Inicio</button>
+    <button data-s="dtc"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>Fallos<span class="badge" id="bdg" style="display:none">0</span></button>
+    <button data-s="live"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>En vivo</button>
+    <button data-s="rep"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg>Informe</button>
+    <button data-s="term"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M7 10l3 2-3 2M12 15h4"/></svg>Consola</button>
+  </nav>
+</div>
+<div class="pick" id="pick"><div class="sheet"><div class="hd"><span>Datos en vivo</span><button class="btn sm alt" data-act="pickClose">Listo</button></div><div class="bd" id="pickBody"></div><div class="ft"><button class="btn sm alt" data-preset="basic">Básico</button><button class="btn sm alt" data-preset="mix">Mezcla</button><button class="btn sm alt" data-preset="diesel">Diésel</button><button class="btn sm alt" data-preset="none">Ninguno</button></div></div></div>
+<div class="pick" id="dlg"><div class="sheet"><div class="hd"><span id="dlgT"></span></div><div class="bd" id="dlgB" style="font-size:17px;line-height:1.35"></div><div class="ft" id="dlgF"></div></div></div>
+<div id="busy"><div class="spin"></div><div class="m" id="busyM">…</div></div>
+<div id="toast"></div>
+<div id="rep"></div>
+<script src="js/dtc.js"></script>
+<script src="js/pids.js"></script>
+<script src="js/elm.js"></script>
+<script src="js/sim.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

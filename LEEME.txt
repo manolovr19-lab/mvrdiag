@@ -1,0 +1,23 @@
+MVR DIAG v1 - diagnosis OBD2 con ELM327 (web app, como BiciMVR)
+
+QUE HACE
+- Lee fallos confirmados, pendientes y permanentes, con nombre en espanol, gravedad, causas probables y consejo.
+- Datos congelados (freeze frame), estado del testigo MIL y monitores de preparacion.
+- Datos en vivo con relojes y graficas: rpm, velocidad, temperaturas, mezcla, lambda, MAF/MAP, presion de rail, consumo...
+- Borrar fallos (con aviso previo), grabar datos a CSV, informe PDF/texto, historial.
+- Consola AT/OBD para usuarios avanzados. Modo demo con un coche simulado.
+
+LIMITACION IMPORTANTE (iPhone)
+- Una web NO puede usar WiFi ni Bluetooth clasico del ELM327. Solo Bluetooth LE (4.0) con Web Bluetooth.
+- Safari de iPhone no tiene Web Bluetooth: abre la web con la app gratuita BLUEFY (App Store).
+- Android: Chrome funciona directamente con adaptadores BLE.
+- Para WiFi en iPhone hace falta una app nativa (siguiente paso posible).
+
+SUBIR A GITHUB (misma carpeta "obd" dentro del repo bicimvr)
+1. Repo bicimvr > Add file > Upload files, y arrastra la carpeta "obd" entera (index.html, app.js, sw.js,
+   manifest.webmanifest, 3 iconos y la carpeta js con 4 archivos).
+2. Commit changes y espera 1-2 minutos.
+3. Abre https://TU-USUARIO.github.io/bicimvr/obd/ (en Bluefy en iPhone).
+
+PRUEBA SIN COCHE: pulsa "Modo demo".
+test.js: prueba del motor desde terminal (node test.js).
