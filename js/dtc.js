@@ -467,6 +467,51 @@
     CAN: ['Red de comunicaciones (CAN)', ['Batería con tensión baja', 'Cable CAN dañado o conector corroído', 'Un módulo averiado que bloquea el bus', 'Fallo de masa'], 'Comprueba batería y masas primero; después, aísla módulos uno a uno.']
   };
 
+
+  /* ---------- Que puede probar el propio usuario (nivel: 1 fácil, 2 media, 3 taller) ---------- */
+  const W = 'Si el coche pierde potencia, tiembla fuerte, huele a quemado, el testigo parpadea o se enciende uno rojo: no sigas conduciendo y llama a la grúa o al taller.';
+  const DIY = {
+    MAF: [1, ['Con el motor parado, revisa que el filtro de aire está limpio y bien cerrado.', 'Mira el manguito entre el filtro y el motor: sin grietas y con las abrazaderas apretadas.', 'Limpia el MAF solo con spray específico para MAF (no toques el hilo con nada), deja secar y vuelve a montarlo.', 'Comprueba que su conector está bien metido y sin óxido.']],
+    MAP: [1, ['Revisa la mangueriita de vacío que va al sensor: que no esté suelta, partida o aplastada.', 'Desconecta y vuelve a conectar el conector; limpia con spray de contactos si hay óxido.', 'Mira que no haya fugas de aire en el colector de admisión (siseo con el motor al ralentí).']],
+    IAT: [1, ['Desconecta y vuelve a conectar el sensor; límpiale el conector con spray de contactos.', 'Comprueba que el cable no está pelado ni rozando con una pieza caliente.']],
+    ECT: [1, ['Con el motor FRÍO, mira el nivel del vaso de expansión de refrigerante y rellénalo si falta.', 'Revisa el conector del sensor (óxido, holgura).', 'Si el nivel baja a menudo, hay fuga: taller.']],
+    TPS: [2, ['Con el motor parado, limpia el cuerpo de mariposa con limpiador específico y un trapo (no fuerces la aleta con la mano).', 'Revisa el conector del pedal y de la mariposa.', 'Tras limpiar, el ralentí puede oscilar unos minutos hasta que la centralita se reajuste; en algunos coches hace falta reaprendizaje con máquina.']],
+    THERM: [2, ['Comprueba con el motor frío que el nivel de refrigerante es correcto.', 'Si tarda mucho en calentar o la calefacción sale tibia, lo normal es el termostato; cambiarlo es asequible pero hay que purgar el circuito: valóralo.']],
+    O2: [2, ['Busca fugas en el escape, sobre todo junto al colector o antes de la sonda (hollín negro, ruido de soplido).', 'Revisa el conector y el cable de la sonda: que no estén fundidos ni pelados.', 'Si la sonda es antigua (más de 100.000 km), cambiarla suele resolverlo; necesitas llave de sondas.']],
+    O2H: [2, ['Revisa el fusible del calentador de las sondas (mira el manual para localizarlo).', 'Comprueba el conector de la sonda.', 'Si el fusible está bien, el calentador de la sonda está quemado: hay que cambiar la sonda.']],
+    LEAN: [1, ['Revisa manguitos de admisión, abrazaderas y mangueras de vacío: busca grietas o piezas sueltas.', 'Comprueba que la varilla del aceite y el tapón del aceite están bien puestos.', 'Limpia el MAF con spray específico y cambia el filtro de aire si está sucio.', 'Si sigue, puede ser presión de combustible baja: taller.']],
+    RICH: [1, ['Cambia el filtro de aire si está sucio.', 'Limpia el MAF con spray específico.', 'Si persiste, inyectores o regulador de presión: taller.']],
+    TRIM: [1, ['Mira primero fugas de aire (manguitos y mangueras de vacío) y filtro de aire.', 'Limpia el MAF con spray específico.']],
+    MISF: [2, ['Anota qué cilindro falla (P0301 = cilindro 1…).', 'Revisa o cambia las bujías si te tocan por kilómetros (según manual); es el arreglo más típico.', 'Intercambia la bobina de ese cilindro con la de otro, borra el fallo y mira si el código «se mueve»: si se mueve, la bobina es la culpable.', W]],
+    IGN: [2, ['Intercambia la bobina con la de otro cilindro, borra y mira si el fallo se mueve con ella.', 'Revisa que el conector de la bobina está bien encajado.', 'Cambia las bujías si te tocan por kilómetros.', W]],
+    CAT: [2, ['Antes de pensar en el catalizador, comprueba que no hay otros fallos (mezcla, encendido, sondas).', 'Busca fugas de escape antes y después del catalizador.', 'No lo cambies a ciegas: es caro. Un trayecto largo a ritmo vivo (20–30 min) puede ayudar solo si el catalizador está sucio, no estropeado.']],
+    EVAP: [1, ['Aprieta bien el tapón del depósito hasta que haga clic varias veces.', 'Mira su junta de goma: si está agrietada, cambia el tapón (es barato).', 'Borra el fallo y conduce unos días. Si vuelve, revisa las mangueras cerca del depósito o la válvula de purga: taller.']],
+    EGR: [2, ['Con el motor frío, desmonta y limpia la válvula EGR con limpiador específico (carbonilla); monta junta nueva.', 'Revisa que la manguera de vacío (si la tiene) está conectada.', 'Si el actuador es eléctrico y no se mueve, hay que cambiarla.']],
+    VVT: [1, ['Comprueba con la varilla el nivel de aceite y rellena si hace falta.', 'Cambia el aceite y el filtro con el aceite exacto que pide tu marca.', 'Si sigue, taller (electroválvula o variador).']],
+    BATT: [1, ['Mide la batería con un polímetro: unos 12,6 V parado y 13,8–14,5 V con el motor en marcha.', 'Limpia los bornes (sulfato blanco/verde) y apriétalos bien.', 'Si carga bien pero el fallo sigue, mira las masas del motor y de la carrocería.']],
+    ALT: [2, ['Revisa que la correa de accesorios está tensa, sin grietas y no resbala.', 'Mide la tensión con el motor en marcha (debe pasar de 13,5 V).']],
+    FAN: [1, ['Comprueba el fusible y el relé del ventilador (mira el manual).', 'Con el motor caliente al ralentí el ventilador debe arrancar; si no, revisa su conector.']],
+    GLOW: [2, ['Revisa el fusible y el relé del precalentamiento.', 'Con un polímetro mide la resistencia de cada bujía (suele ser menos de 2 ohmios); la que marque infinito está quemada.']],
+    BRKSW: [1, ['Comprueba que se encienden las luces de freno al pisar el pedal (cambia las bombillas fundidas).', 'Revisa el conector del interruptor, bajo el pedal.']],
+    CLUTCH: [1, ['Revisa el conector del interruptor del pedal de embrague.', 'Comprueba que el pedal pulsa bien el interruptor.']],
+    IDLE: [2, ['Limpia el cuerpo de mariposa con limpiador específico.', 'Revisa mangueras de vacío y fugas de aire.', 'Puede hacer falta reaprendizaje del ralentí (máquina).']],
+    OILP: [1, ['Con el motor parado y en llano, comprueba el nivel de aceite con la varilla y rellena si falta.', 'Si el testigo rojo de aceite se enciende: PARA el motor de inmediato.', 'Si el nivel es correcto y el fallo sigue, mide la presión real en taller.']],
+    COOL: [1, ['Con el motor FRÍO, comprueba el nivel del vaso de expansión. Nunca abras el tapón con el motor caliente.', 'Mira bajo el coche y en las mangueras si hay manchas o goteos de refrigerante.', 'Si se recalienta, PARA el motor y no sigas conduciendo.']],
+    CAN: [1, ['Comprueba la batería (12,4 V mínimo parado) y limpia y aprieta bornes.', 'Revisa los fusibles de la caja principal.', 'Desconecta la batería 10 minutos, vuelve a conectar y comprueba si el fallo reaparece.']],
+    DPF: [1, ['Haz un trayecto de 20–30 minutos a velocidad constante (autovía, unos 2.500 rpm) para provocar la regeneración, si no hay otros fallos.', 'Comprueba el nivel de aceite: si SUBE sin que lo hayas rellenado, se mezcla con gasoil: taller.', 'Los trayectos cortos y fríos son los que más lo obstruyen.']],
+    BOOST: [2, ['Revisa los tubos y manguitos del turbo y del intercooler: grietas, aceite, abrazaderas sueltas.', 'Cambia el filtro de aire si está sucio.', 'Escucha silbidos o pérdida de empuje, y mira si hay humo azul o negro.']],
+    SCR: [1, ['Comprueba el nivel de AdBlue y rellena con AdBlue homologado.', 'Evita rellenos de dudosa calidad.', 'El resto (bomba, inyector, sensor NOx) es delicado: taller.']],
+    EXHP: [3, ['Busca obstrucciones o golpes en el escape; el resto es de taller.']],
+    VSS: [2, ['Revisa el cableado del sensor de la rueda y su conector.', 'Limpia el sensor y su anillo dentado si están sucios.']],
+    FPUMP: [2, ['Comprueba el fusible y el relé de la bomba (manual).', 'Escucha un zumbido de la bomba unos segundos al dar contacto.', 'Con poco combustible en el depósito, las bombas fallan más: rellena.']],
+    TRANS: [2, ['Revisa el nivel y el estado del aceite de la caja si tu modelo tiene varilla (según el manual; muchas son selladas).', 'Un aceite oscuro o con olor a quemado indica desgaste: taller.', 'El resto necesita máquina específica de tu marca.']],
+    SWIRL: [2, ['Revisa si el actuador de las flaps se mueve (varilla o manguera rota).', 'Limpieza de colector con carbonilla: mejor en taller.']],
+    FUELLVL: [3, ['El sensor de nivel está en el depósito; el cambio es de taller.']],
+    AC: [3, ['Comprobar la carga de gas y el compresor es de taller.']],
+    PS: [1, ['Revisa el nivel del líquido de la dirección asistida y rellena con el tipo correcto.', 'Mira el conector del sensor.']]
+  };
+  const DIYLV = ['', 'Fácil', 'Media', 'Taller'];
+
   /* ---------- Resolucion de un codigo ---------- */
   const SYS = {
     P0: 'Aire y combustible / emisiones', P1: 'Fabricante', P2: 'Aire y combustible / emisiones (ampliado)', P3: 'Fabricante / híbridos',
@@ -488,6 +533,8 @@
     if (e) {
       const f = F[e[2]] || ['', [], ''];
       Object.assign(out, { name: e[0], sev: e[1], sys: f[0], causes: f[1], tip: f[2] });
+      const dy = DIY[e[2]];
+      out.diy = dy ? { lvl: dy[0], lvlText: DIYLV[dy[0]], steps: dy[1] } : { lvl: 3, lvlText: DIYLV[3], steps: ['Este fallo necesita diagnóstico con equipo: mejor llévalo a taller.'] };
     } else {
       let sys = t === 'P' ? ((d1 === '0' || d1 === '2') ? (SUB[code[2]] || SYS.P0) : SYS.P1) : (SYS[t] || '');
       const kind = out.std.startsWith('Gen') ? 'genérico' : 'específico del fabricante';
@@ -498,6 +545,7 @@
       out.tip = 'Busca el código con la marca y modelo exacto (botón de abajo). Los códigos específicos de fabricante cambian de significado entre marcas.';
     }
     out.sevText = SEV[out.sev];
+    if (!out.diy) out.diy = { lvl: 3, lvlText: DIYLV[3], steps: ['Busca el código con tu marca y modelo antes de tocar nada; si no hay una solución clara, taller.'] };
     return out;
   }
 

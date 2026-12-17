@@ -145,6 +145,7 @@
       <div class="d"><div class="lab">Tipo de código</div>${esc(d.std)}
       ${d.causes.length ? `<div class="lab" style="margin-top:8px">Causas probables (de más a menos habitual)</div><ul>${d.causes.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
       ${d.tip ? `<div class="tip"><b>Consejo:</b> ${esc(d.tip)}</div>` : ''}
+      <div class="diy"><div class="lab">🔧 Lo puedes probar tú · dificultad <b class="dl${d.diy.lvl}">${d.diy.lvlText}</b></div><ol>${d.diy.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol><div class="lab" style="margin-top:4px">Si no mejora, o ante la duda, taller. Hazlo siempre con el motor parado y frío.</div></div>
       <a class="lnk" target="_blank" rel="noopener" href="https://www.google.com/search?q=${q}">Buscar este código para tu coche ↗</a></div></div>`;
     }).join('');
     const ff = S.ff;
@@ -225,7 +226,7 @@
     const { I, v, d } = reportData(); const L = [];
     L.push('MVR DIAG · Informe de diagnóstico OBD2', new Date().toLocaleString('es-ES'), '');
     L.push('VEHÍCULO'); if (I.vin) L.push('VIN: ' + I.vin); if (v.make) L.push('Marca: ' + v.make + (v.country ? ' (' + v.country + ')' : '') + (v.year ? ' · año modelo ' + v.year : '')); if (I.nhtsa) L.push('Modelo/motor: ' + I.nhtsa); if (I.proto) L.push('Protocolo: ' + I.proto); if (I.volt) L.push('Batería: ' + I.volt.toFixed(1) + ' V');
-    Object.keys(MODES).forEach(m => { L.push('', 'FALLOS ' + MODES[m].toUpperCase() + ' (' + d[m].length + ')'); d[m].forEach(x => { L.push(`${x.code} – ${x.name} [gravedad ${x.sevText}]`); if (x.causes.length) L.push('   Causas: ' + x.causes.join('; ')); }); });
+    Object.keys(MODES).forEach(m => { L.push('', 'FALLOS ' + MODES[m].toUpperCase() + ' (' + d[m].length + ')'); d[m].forEach(x => { L.push(`${x.code} – ${x.name} [gravedad ${x.sevText}]`); if (x.causes.length) L.push('   Causas: ' + x.causes.join('; ')); L.push('   Puedes probar (' + x.diy.lvlText + '): ' + x.diy.steps.join(' · ')); }); });
     if (S.ff && S.ff.code) { L.push('', 'DATOS CONGELADOS (' + S.ff.code + ')'); S.ff.data.forEach(x => L.push(`${x.name}: ${fmt(x.value, x.unit)} ${x.unit}`)); }
     if (S.mon) { L.push('', 'MONITORES'); S.mon.items.forEach(i => L.push(`${i.name}: ${i.done ? 'completo' : 'pendiente'}`)); }
     return L.join('\n');
@@ -233,7 +234,7 @@
   function reportHtml() {
     const { I, v, d } = reportData(); const t = (rows) => '<table>' + rows.join('') + '</table>';
     let h = `<h1>MVR Diag · Informe de diagnóstico OBD2</h1><div>${new Date().toLocaleString('es-ES')}</div><h3>Vehículo</h3>` + t([['VIN', I.vin], ['Marca', v.make], ['País', v.country], ['Año modelo (VIN)', v.year], ['Modelo / motor', I.nhtsa], ['Combustible', I.fuel], ['Protocolo', I.proto], ['Batería', I.volt ? I.volt.toFixed(1) + ' V' : '']].filter(r => r[1]).map(r => `<tr><td width="35%">${r[0]}</td><td><b>${esc(r[1])}</b></td></tr>`));
-    Object.keys(MODES).forEach(m => { h += `<h3>Fallos ${MODES[m].toLowerCase()} (${d[m].length})</h3>` + (d[m].length ? t(d[m].map(x => `<tr><td width="14%"><b>${x.code}</b></td><td><b>${esc(x.name)}</b> · gravedad ${x.sevText}<br>${esc(x.sys)}${x.causes.length ? '<br>Causas probables: ' + esc(x.causes.join('; ')) : ''}${x.tip ? '<br><i>' + esc(x.tip) + '</i>' : ''}</td></tr>`)) : '<div>Ninguno</div>'); });
+    Object.keys(MODES).forEach(m => { h += `<h3>Fallos ${MODES[m].toLowerCase()} (${d[m].length})</h3>` + (d[m].length ? t(d[m].map(x => `<tr><td width="14%"><b>${x.code}</b></td><td><b>${esc(x.name)}</b> · gravedad ${x.sevText}<br>${esc(x.sys)}${x.causes.length ? '<br>Causas probables: ' + esc(x.causes.join('; ')) : ''}${x.tip ? '<br><i>' + esc(x.tip) + '</i>' : ''}<br><b>Puedes probar (${x.diy.lvlText}):</b> ${esc(x.diy.steps.join(' · '))}</td></tr>`)) : '<div>Ninguno</div>'); });
     if (S.ff && S.ff.code) h += `<h3>Datos congelados (${S.ff.code})</h3>` + t(S.ff.data.map(x => `<tr><td>${esc(x.name)}</td><td>${fmt(x.value, x.unit)} ${esc(x.unit)}</td></tr>`));
     if (S.mon) h += '<h3>Monitores de preparación</h3>' + t(S.mon.items.map(i => `<tr><td>${esc(i.name)}</td><td>${i.done ? 'Completo' : 'Pendiente'}</td></tr>`));
     return h + '<p style="margin-top:16px;color:#666">Informe orientativo generado con un adaptador ELM327. Verifica con un profesional antes de reparar.</p>';
