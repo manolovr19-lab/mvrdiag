@@ -136,9 +136,10 @@
   function renderDtc() {
     $('#dtcTabs').innerHTML = Object.keys(MODES).map(m => `<button data-tab="${m}" class="${S.tab === m ? 'on' : ''}">${MODES[m]} (${S.dtc[m] ? S.dtc[m].length : '–'})</button>`).join('');
     const list = S.dtc[S.tab], vin = S.info.vinInfo;
+    const warn = (S.elm && S.elm.ready && S.mon && S.mon.count > 0 && !(S.dtc['03'] || []).length) ? `<div class="warn"><b>La centralita dice que hay ${S.mon.count} fallo(s), pero no he conseguido leer sus códigos.</b> Abre la pestaña <b>Consola</b>, pulsa «Copiar registro» y envíamelo para corregirlo.</div>` : '';
     if (!S.elm || !S.elm.ready) { $('#dtcList').innerHTML = '<div class="empty">Conecta el adaptador para leer los fallos</div>'; $('#ffBox').innerHTML = ''; return; }
-    if (list == null) { $('#dtcList').innerHTML = '<div class="empty">No se pudo leer esta lista (la centralita no soporta este servicio)</div>'; }
-    else if (!list.length) { $('#dtcList').innerHTML = `<div class="empty">✔ Sin fallos ${MODES[S.tab].toLowerCase()}</div>`; }
+    if (list == null) { $('#dtcList').innerHTML = warn + '<div class="empty">La centralita no ha contestado a esta lectura. Pulsa «Leer fallos» para reintentar; si sigue igual, es que este servicio no lo soporta o hay un problema de comunicación. No significa que no haya fallos.</div>'; }
+    else if (!list.length) { $('#dtcList').innerHTML = warn + `<div class="empty">${warn ? 'No se han podido leer códigos' : '✔ Sin fallos ' + MODES[S.tab].toLowerCase()}</div>`; }
     else $('#dtcList').innerHTML = list.map(c => {
       const d = O.dtc.lookup(c, vin), q = encodeURIComponent(c + ' ' + (d.make || '') + ' causas solución');
       return `<div class="dtc s${d.sev}"><div class="h" data-tog><div class="code">${c}</div><div><div class="nm">${esc(d.name)}</div><div class="meta"><span class="chip s${d.sev}">Gravedad ${d.sevText}</span>${d.sys ? `<span class="chip">${esc(d.sys)}</span>` : ''}</div></div></div>
@@ -300,6 +301,7 @@
         if (S.rec) { S.recDone = S.rec; S.rec = null; updLiveBtn(); toast(S.recDone.rows.length + ' muestras grabadas · exporta el CSV en Informe'); }
         else { S.rec = { rows: [] }; updLiveBtn(); toast('Grabando…'); if (!S.live) liveStart(); }
       },
+      copyLog: () => { const t = (S.elm ? S.elm.log : []).map(x => (x.dir === 'tx' ? '> ' : '< ') + x.txt).join('\n'); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Registro copiado: pégalo en el chat'), () => download('mvrdiag-registro.txt', t)); },
       pickOpen, pickClose, termSend: () => termSend(), vinOnline, csvLive, repSave,
       repPrint: () => { if (!S.info.date) return toast('Haz un escaneo primero'); $('#rep').innerHTML = reportHtml(); window.print(); },
       repShare: () => { if (!S.info.date) return toast('Haz un escaneo primero'); const x = reportText(); navigator.share ? navigator.share({ title: 'Diagnóstico OBD2', text: x }).catch(() => { }) : navigator.clipboard.writeText(x).then(() => toast('Informe copiado')); }

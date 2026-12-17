@@ -174,17 +174,27 @@
     }
 
     /* ---------- DTC ---------- */
-    async readDTC(mode) {            // '03' confirmados, '07' pendientes, '0A' permanentes
-      const lines = await this.send(mode, 8000);
+    async readDTC(mode) {            // '03' confirmados, '07' pendientes, '0A' permanentes. null = la centralita no contesto
       const resp = (parseInt(mode, 16) + 0x40).toString(16).toUpperCase().padStart(2, '0');
-      const codes = [];
-      for (const m of ELM.msgs(lines)) {
-        const i = m.indexOf(resp); if (i < 0 || i > 2) continue;
-        let b = ELM.bytes(m.slice(i + 2));
-        if (this.isCAN && b.length) { const n = b[0]; b = b.slice(1, 1 + n * 2); }   // en CAN el primer byte es el n.º de codigos
-        for (let k = 0; k + 1 < b.length; k += 2) { if (b[k] === 0 && b[k + 1] === 0) continue; const c = DTC().fromBytes(b[k], b[k + 1]); if (!codes.includes(c)) codes.push(c); }
+      for (let intento = 0; intento < 3; intento++) {
+        const lines = await this.send(mode, 9000).catch(() => []);
+        this.lastRaw = this.lastRaw || {}; this.lastRaw[mode] = lines.join(' | ');
+        const codes = []; let valid = false;
+        for (const m of ELM.msgs(lines)) {
+          const i = m.indexOf(resp); if (i < 0 || i > 2) continue;
+          valid = true;
+          let b = ELM.bytes(m.slice(i + 2));
+          // formato CAN: 1.er byte = n.º de codigos; otros protocolos: solo pares
+          const known = /^[1-9]$/.test(this.protoNum || '');
+          const useCount = known ? this.isCAN : (b.length >= 1 && b[0] * 2 <= b.length - 1 && b.slice(1 + b[0] * 2).every(x => x === 0));
+          if (useCount && b.length) b = b.slice(1, 1 + b[0] * 2);
+          for (let k = 0; k + 1 < b.length; k += 2) { if (b[k] === 0 && b[k + 1] === 0) continue; const c = DTC().fromBytes(b[k], b[k + 1]); if (!codes.includes(c)) codes.push(c); }
+        }
+        if (valid) return codes;
+        // sin respuesta valida (NO DATA, CAN ERROR, BUS BUSY...): reintentar
+        await sleep(500);
       }
-      return codes;
+      return null;
     }
     async clearDTC() { const l = await this.send('04', 8000); return l.some(x => /44/.test(x.replace(/\s/g, ''))); }
 

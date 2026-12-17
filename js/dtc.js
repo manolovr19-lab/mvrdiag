@@ -134,6 +134,14 @@
   add('P0407', 'Sensor posición EGR B – señal baja', 2, 'EGR');
   add('P0408', 'Sensor posición EGR B – señal alta', 2, 'EGR');
   add('P0409', 'Sensor posición EGR A – circuito', 2, 'EGR');
+  add('P0486', 'Sensor de posición de la mariposa EGR B – circuito', 2, 'EGR');
+  add('P0487', 'Control de la mariposa (flap) de EGR – circuito abierto', 2, 'EGRT');
+  add('P0488', 'Control de la mariposa (flap) de EGR – rango/funcionamiento', 2, 'EGRT');
+  add('P0489', 'Control de la válvula EGR A – circuito bajo', 2, 'EGR');
+  add('P0490', 'Control de la válvula EGR A – circuito alto', 2, 'EGR');
+  add('P2141', 'Control de la mariposa (flap) de EGR – circuito bajo', 2, 'EGRT');
+  add('P2142', 'Control de la mariposa (flap) de EGR – circuito alto', 2, 'EGRT');
+  add('P2413', 'Sistema EGR – rendimiento (funciona mal)', 2, 'EGR');
   add('P0410', 'Sistema de aire secundario – avería', 1, 'AIRINJ');
   add('P0411', 'Sistema de aire secundario – flujo incorrecto', 1, 'AIRINJ');
   add('P0412', 'Válvula de conmutación aire secundario A – circuito', 1, 'AIRINJ');
@@ -436,6 +444,7 @@
     VVT: ['Distribución variable', ['Aceite sucio o nivel bajo', 'Electroválvula VVT obstruida o averiada', 'Variador de levas desgastado', 'Distribución estirada'], 'Cambia el aceite y limpia/prueba la electroválvula VVT.'],
     CAT: ['Catalizador y escape', ['Catalizador agotado o dañado', 'Sondas lambda envejecidas', 'Fugas de escape', 'Mezcla rica o fallos de encendido que lo dañan'], 'Corrige primero fallos de encendido y mezcla; compara sondas pre y post catalizador.'],
     EVAP: ['Emisiones evaporativas', ['Tapón de combustible flojo o junta defectuosa', 'Manguera EVAP agrietada', 'Válvula de purga o de ventilación averiada', 'Canister dañado'], 'Empieza apretando bien el tapón del depósito y borra: suele ser eso.'],
+    EGRT: ['Recirculación de gases (EGR)', ['Mariposa/flap de EGR pegada por carbonilla', 'Actuador o motor del flap averiado', 'Cableado o conector del actuador dañado', 'Válvula EGR obstruida o atascada'], 'Muy habitual en diésel con muchos kilómetros: suele resolverse limpiando o cambiando la válvula EGR.'],
     EGR: ['Recirculación de gases (EGR)', ['Válvula EGR atascada por carbonilla', 'Conductos obstruidos', 'Enfriador EGR con fugas', 'Actuador o sensor de posición defectuoso'], 'Limpia la válvula y conductos EGR; comprueba el actuador.'],
     AIRINJ: ['Aire secundario', ['Bomba de aire secundario averiada', 'Válvula de aire secundario atascada', 'Manguera rota', 'Relé o fusible'], 'Revisa relé, fusible y mangueras.'],
     FUELLVL: ['Depósito de combustible', ['Aforador (sensor de nivel) defectuoso', 'Cableado o conector en el depósito'], 'Revisa el aforador en la bomba de combustible.'],
@@ -505,6 +514,7 @@
     VSS: [2, ['Revisa el cableado del sensor de la rueda y su conector.', 'Limpia el sensor y su anillo dentado si están sucios.']],
     FPUMP: [2, ['Comprueba el fusible y el relé de la bomba (manual).', 'Escucha un zumbido de la bomba unos segundos al dar contacto.', 'Con poco combustible en el depósito, las bombas fallan más: rellena.']],
     TRANS: [2, ['Revisa el nivel y el estado del aceite de la caja si tu modelo tiene varilla (según el manual; muchas son selladas).', 'Un aceite oscuro o con olor a quemado indica desgaste: taller.', 'El resto necesita máquina específica de tu marca.']],
+    EGRT: [2, ['Con el motor frío, desmonta la mariposa/flap de EGR y la válvula EGR: suelen estar llenas de carbonilla y pegadas.', 'Límpialas con limpiador específico de EGR o de admisión (no uses líquidos abrasivos) y comprueba que el flap se mueve libre.', 'Revisa el conector y el cableado del actuador (óxido, cables pelados por el calor).', 'Si tras limpiar el fallo vuelve, hay que cambiar la válvula o el actuador.']],
     SWIRL: [2, ['Revisa si el actuador de las flaps se mueve (varilla o manguera rota).', 'Limpieza de colector con carbonilla: mejor en taller.']],
     FUELLVL: [3, ['El sensor de nivel está en el depósito; el cambio es de taller.']],
     AC: [3, ['Comprobar la carga de gas y el compresor es de taller.']],
