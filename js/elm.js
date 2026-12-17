@@ -174,10 +174,11 @@
     }
 
     /* ---------- DTC ---------- */
-    async readDTC(mode) {            // '03' confirmados, '07' pendientes, '0A' permanentes. null = la centralita no contesto
+    async readDTC(mode, opt) {
+      opt = opt || {};            // '03' confirmados, '07' pendientes, '0A' permanentes. null = la centralita no contesto
       const resp = (parseInt(mode, 16) + 0x40).toString(16).toUpperCase().padStart(2, '0');
-      for (let intento = 0; intento < 3; intento++) {
-        const lines = await this.send(mode, 9000).catch(() => []);
+      for (let intento = 0; intento < (opt.tries || 3); intento++) {
+        const lines = await this.send(mode, opt.timeout || 9000).catch(() => []);
         this.lastRaw = this.lastRaw || {}; this.lastRaw[mode] = lines.join(' | ');
         const codes = []; let valid = false;
         for (const m of ELM.msgs(lines)) {
@@ -197,6 +198,46 @@
       return null;
     }
     async clearDTC() { const l = await this.send('04', 8000); return l.some(x => /44/.test(x.replace(/\s/g, ''))); }
+
+
+    /* ---------- lectura avanzada (solo lectura): direccion fisica, UDS 0x19 y KWP 0x18 ---------- */
+    async deepScan(progress) {
+      const res = { found: [], tried: [] };
+      const add = (code, src, st) => { if (!res.found.some(x => x.code === code)) res.found.push({ code, src, status: st }); };
+      const say = m => progress && progress(m);
+      try {
+        for (const id of ['7E0', '7E1']) {
+          say('Probando módulo ' + id + '…');
+          const ok = (await this.at('ATSH' + id)).join('').includes('OK');
+          if (!ok) { res.tried.push(id + ': el adaptador no acepta cambiar de módulo'); continue; }
+          for (const mode of ['03', '07']) {
+            const c = await this.readDTC(mode, { tries: 1, timeout: 3500 });
+            res.tried.push(id + ' modo ' + mode + ': ' + (c === null ? 'sin respuesta' : c.length + ' fallo(s)'));
+            (c || []).forEach(x => add(x, 'OBD físico ' + id + ' modo ' + mode, null));
+          }
+          // UDS ISO 14229: 19 02 FF -> 59 02 mascara + (DTC alto, DTC bajo, byte Ford, estado)
+          let l = await this.send('1902FF', 4500).catch(() => []);
+          let got = false;
+          for (const m of ELM.msgs(l)) {
+            const i = m.indexOf('5902'); if (i < 0 || i > 2) continue; got = true;
+            const b = ELM.bytes(m.slice(i + 4));
+            for (let k = 1; k + 3 < b.length; k += 4) { if (!b[k] && !b[k + 1] && !b[k + 2]) continue; add(DTC().fromBytes(b[k], b[k + 1]), 'UDS 19 ' + id, b[k + 3]); }
+          }
+          res.tried.push(id + ' UDS 19 02: ' + (got ? 'contesta' : 'sin respuesta (' + l.join(' ').slice(0, 30) + ')'));
+          // KWP2000 ISO 14230: 18 xx FF 00 -> 58 n + (DTC alto, DTC bajo, estado)
+          for (const cmd of ['1800FF00', '1802FF00']) {
+            l = await this.send(cmd, 4500).catch(() => []); got = false;
+            for (const m of ELM.msgs(l)) {
+              const i = m.indexOf('58'); if (i !== 0) continue; got = true;
+              const b = ELM.bytes(m.slice(2)); const n = b[0] || 0;
+              for (let k = 1, c = 0; c < n && k + 2 < b.length; k += 3, c++) add(DTC().fromBytes(b[k], b[k + 1]), 'KWP 18 ' + id, b[k + 2]);
+            }
+            res.tried.push(id + ' KWP ' + cmd + ': ' + (got ? 'contesta' : 'sin respuesta (' + l.join(' ').slice(0, 30) + ')'));
+          }
+        }
+      } finally { await this.at('ATSH7DF'); await this.at('ATH0'); }
+      return res;
+    }
 
     /* ---------- freeze frame ---------- */
     async freezeFrame() {

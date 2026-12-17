@@ -93,6 +93,13 @@
     try { for (const m of ['03', '07', '0A']) S.dtc[m] = await S.elm.readDTC(m).catch(() => null); S.mon = await S.elm.monitorStatus().catch(() => null); if ((S.dtc['03'] || []).length) S.ff = await S.elm.freezeFrame().catch(() => null); else S.ff = null; } finally { busy(false); }
     renderAll();
   }
+  async function deep() {
+    if (!S.elm || !S.elm.ready) return toast('Conecta primero el adaptador');
+    S.live = false; await new Promise(r => setTimeout(r, 100));
+    try { busy('Lectura avanzada…'); S.deep = await S.elm.deepScan(m => busy(m)); } catch (e) { toast('Error en la lectura avanzada: ' + e.message); } finally { busy(false); }
+    renderDtc();
+    toast(S.deep && S.deep.found.length ? S.deep.found.length + ' fallo(s) encontrados por vía avanzada' : 'La vía avanzada no ha encontrado fallos');
+  }
   function clearAsk() {
     if (!S.elm || !S.elm.ready) return toast('Conecta primero el adaptador');
     dialog('¿Borrar los fallos?', `<p style="margin-top:0">Se borrarán los fallos almacenados, los <b>datos congelados</b> y se <b>reiniciarán los monitores de preparación</b> (necesitarás conducir un tiempo para que se completen; antes de ese momento no pasarías una ITV).</p><div class="warn"><b>Ojo:</b> borrar no arregla la avería. Si el problema sigue, el testigo volverá a encenderse. Anota o guarda el informe antes.</div><p style="margin-bottom:0">Contacto puesto, y mejor con el motor parado.</p>`,
@@ -149,6 +156,8 @@
       <div class="diy"><div class="lab">🔧 Lo puedes probar tú · dificultad <b class="dl${d.diy.lvl}">${d.diy.lvlText}</b></div><ol>${d.diy.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol><div class="lab" style="margin-top:4px">Si no mejora, o ante la duda, taller. Hazlo siempre con el motor parado y frío.</div></div>
       <a class="lnk" target="_blank" rel="noopener" href="https://www.google.com/search?q=${q}">Buscar este código para tu coche ↗</a></div></div>`;
     }).join('');
+    const dp = S.deep;
+    $('#deepBox').innerHTML = dp ? `<div class="card" style="margin-top:12px"><h2>Lectura avanzada (experimental)</h2>${dp.found.length ? dp.found.map(x => { const d = O.dtc.lookup(x.code, vin); return `<div class="kv"><span><b>${x.code}</b> · ${esc(d.name)}</span><span>${esc(x.src)}${x.status != null ? ' · estado 0x' + x.status.toString(16).toUpperCase() : ''}</span></div>`; }).join('') : '<div class="empty" style="padding:10px">Sin fallos por esta vía</div>'}<div class="lab" style="margin-top:8px">Qué se ha probado</div><div style="font-size:14px;color:var(--mut);line-height:1.35">${dp.tried.map(esc).join('<br>')}</div></div>` : '';
     const ff = S.ff;
     $('#ffBox').innerHTML = ff && ff.code ? `<div class="card" style="margin-top:12px"><h2>Datos congelados · ${esc(ff.code)}</h2><div class="lab" style="margin-bottom:6px">Condiciones del coche en el instante en que se guardó el fallo</div>${ff.data.map(x => `<div class="kv"><span>${esc(x.name)}</span><span>${fmt(x.value, x.unit)} ${esc(x.unit)}</span></div>`).join('')}</div>` : '';
   }
@@ -296,7 +305,7 @@
     if (!a) return;
     ({
       connBle: () => connect('ble'), connDemo: () => connect('demo'), scan, disc: () => disconnect(), readDtc, clearAsk,
-      liveToggle: () => { if (S.live) { S.live = false; } else liveStart(); },
+      deep, liveToggle: () => { if (S.live) { S.live = false; } else liveStart(); },
       recToggle: () => {
         if (S.rec) { S.recDone = S.rec; S.rec = null; updLiveBtn(); toast(S.recDone.rows.length + ' muestras grabadas · exporta el CSV en Informe'); }
         else { S.rec = { rows: [] }; updLiveBtn(); toast('Grabando…'); if (!S.live) liveStart(); }

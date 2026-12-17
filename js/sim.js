@@ -111,6 +111,7 @@
         if (p === 4) return wrap([0x49, 0x04, 0x01, ...Array.from('1K0907115AH').map(ch => ch.charCodeAt(0))]);
         if (p === 0) return wrap([0x49, 0x00, 0x54, 0x40, 0, 0]);
       }
+      if (m === '19' && p === 2) return wrap([0x59, 0x02, 0xFF, 0x04, 0x88, 0x00, 0x2F, 0x21, 0x41, 0x00, 0x2B]);
       return this._out(ech.concat('NO DATA'));
     }
   }
